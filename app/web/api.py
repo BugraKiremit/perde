@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import asdict
-from datetime import datetime
+from datetime import UTC, datetime
 
 from fastapi import APIRouter, Request, Response
 from fastapi.responses import JSONResponse
@@ -11,6 +11,7 @@ from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from pydantic import BaseModel, Field
 from sqlalchemy import text
 
+from app.domain.calendar import CalendarEvent, build_calendar
 from app.domain.eligibility import FilmDraft, is_eligible
 from app.domain.enums import Category
 from app.web.deps import Admin, Db, Service
@@ -70,6 +71,28 @@ def programme(service: Service) -> list[ScreeningOut]:
         )
         for s in service.programme()
     ]
+
+
+@router.get("/program.ics", tags=["program"])
+def programme_calendar(request: Request, service: Service) -> Response:
+    """Programı telefon ve bilgisayar takvimlerine eklenebilen dosya olarak verir."""
+    events = [
+        CalendarEvent(
+            uid=f"{s.film.code}@perde",
+            title=s.film.title,
+            description=f"Yönetmen: {s.film.director}, {s.film.duration_min} dk",
+            location=s.hall,
+            starts_at=s.starts_at,
+            ends_at=s.ends_at,
+        )
+        for s in service.programme()
+    ]
+    body = build_calendar(request.app.state.settings.festival_name, events, datetime.now(UTC))
+    return Response(
+        body,
+        media_type="text/calendar; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="perde-program.ics"'},
+    )
 
 
 @router.get("/api/stats", tags=["yönetim"])

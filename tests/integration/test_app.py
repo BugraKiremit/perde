@@ -160,6 +160,10 @@ def test_full_festival_flow(browser):
     assert "Program hazır: 5 gösterim" in done.text
     assert len(browser.http.get("/api/programme").json()) == 5
     assert browser.http.get("/api/stats").json()["by_status"]["seçkide"] == 5
+    ics = browser.http.get("/program.ics")
+    assert ics.headers["content-type"].startswith("text/calendar")
+    assert ics.text.count("BEGIN:VEVENT") == 5
+    assert "/program.ics" in browser.http.get("/").text
 
     rows = list(csv.reader(io.StringIO(browser.http.get("/yonetim/rapor.csv").text)))
     assert len(rows) == 11
