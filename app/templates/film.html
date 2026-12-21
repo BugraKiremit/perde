@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}{{ film.title }} · Perde{% endblock %}
+{% block content %}<p class="code">{{ film.code }}</p><h1>{{ film.title }}</h1>
+<p class="lead">{{ film.director }} · {{ film.category }} · {{ film.duration_min }} dk · {{ film.production_year }} <span class="tag" data-s="{{ film.status }}">{{ film.status }}</span></p>
+<p class="prose">{{ film.synopsis }}</p>
+{% if film.screening %}<p><b>Gösterim:</b> {{ film.screening.starts_at.strftime('%d.%m.%Y %H:%M') }}, {{ film.screening.hall }}</p>{% endif %}
+<h2>Uygunluk kontrolü</h2><table class="grid"><thead><tr><th>Kural</th><th>Sonuç</th><th>Filmde</th><th>Beklenen</th></tr></thead><tbody>
+{% for c in film.checks %}<tr class="{{ '' if c.passed else 'failed' }}"><td class="code">{{ c.code }}</td><td>{{ '✓' if c.passed else '✕' }} {{ c.message }}</td><td>{{ c.actual }}</td><td>{{ c.expected }}</td></tr>{% endfor %}</tbody></table>
+{% if result %}<h2>Jüri sonucu</h2><p>Dengeli puan <b>{{ '%.1f'|format(result.final) }}</b>, ham ortalama {{ '%.1f'|format(result.raw_mean) }}, en yüksek ve en düşük puan farkı {{ '%.1f'|format(result.spread) }}.</p>
+<ul>{% for a in film.assignments %}<li>{{ a.juror.name }}: {{ '%.1f'|format(a.score.total) if a.score else 'bekliyor' }}{% if a.score and a.score.comment %}, “{{ a.score.comment }}”{% endif %}</li>{% endfor %}</ul>{% endif %}
+{% if user.role == 'applicant' and film.status in ['başvuruldu','jüride','seçkide'] %}<form method="post" action="/film/{{ film.code }}/geri-cek"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="button ghost">Filmi geri çek</button></form>{% endif %}{% endblock %}

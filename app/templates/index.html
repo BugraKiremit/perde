@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% from "_programme.html" import programme %}
+{% block content %}
+<section class="hero"><p class="year">{{ settings.festival_year }}</p>
+  <h1>{{ settings.festival_name }}</h1>
+  <p class="lead">Başvurular {{ settings.deadline.strftime('%d.%m.%Y') }} tarihine kadar açık. Her film sekiz kuralla kontrol edilir ve en az {{ settings.jurors_per_film }} jüri üyesi tarafından puanlanır.</p>
+  <a class="button" href="{{ home if user else '/giris' }}">Filmini gönder</a></section>
+<section><h2>Gösterim programı</h2>
+{% if screenings %}{{ programme(screenings) }}{% else %}<p class="empty">Program henüz açıklanmadı. Şu ana kadar {{ stats.total }} film başvurdu.</p>{% endif %}</section>
+{% endblock %}

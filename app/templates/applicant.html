@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block title %}Başvurularım · Perde{% endblock %}
+{% block content %}<h1>Başvurularım</h1>
+{% if films %}<table class="grid"><thead><tr><th>Kod</th><th>Film</th><th>Kategori</th><th>Durum</th></tr></thead><tbody>
+{% for f in films %}<tr><td class="code">{{ f.code }}</td><td><a href="/film/{{ f.code }}">{{ f.title }}</a></td><td>{{ f.category }}</td><td><span class="tag" data-s="{{ f.status }}">{{ f.status }}</span></td></tr>{% endfor %}</tbody></table>
+{% else %}<p class="empty">Henüz başvurun yok.</p>{% endif %}
+<section class="panel"><h2>Yeni film</h2>
+<form method="post" action="/basvuru" class="fields" id="basvuru-formu"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label>Film adı<input name="title" maxlength="160" required></label>
+<label>Yönetmen<input name="director" maxlength="120" value="{{ user.name }}" required></label>
+<label>Okul ya da kurum<input name="institution" maxlength="160" value="{{ user.institution }}"></label>
+<label>Kategori<select name="category">{% for c in categories %}<option>{{ c }}</option>{% endfor %}</select></label>
+<label>Süre (dakika)<input type="number" name="duration_min" min="1" max="600" required></label>
+<label>Yapım yılı<input type="number" name="production_year" value="{{ settings.festival_year - 1 }}" required></label>
+<label>Dil<input name="language" value="Türkçe" maxlength="40" required></label>
+<label>İzleme bağlantısı<input type="url" name="screener_url" placeholder="https://" required></label>
+<label class="full">Sinopsis (50–1000 karakter)<textarea name="synopsis" rows="4" required></textarea></label>
+<label class="check"><input type="checkbox" name="has_subtitles" value="true">Türkçe altyazı var</label>
+<label class="check"><input type="checkbox" name="rights_confirmed" value="true">Gösterim hakları bende</label>
+<div class="full actions"><button type="button" class="button ghost" id="on-kontrol">Ön kontrol yap</button><button class="button">Başvuruyu gönder</button></div>
+</form><div id="kontrol-sonucu" aria-live="polite"></div></section><script src="/static/app.js" defer></script>{% endblock %}

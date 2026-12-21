@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ settings.festival_name }}{% endblock %}</title>
+  <link rel="icon" href="/static/perde.svg" type="image/svg+xml"><link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<a class="skip" href="#icerik">İçeriğe geç</a>
+<header class="top"><div class="wrap bar">
+  <a class="brand" href="/"><img src="/static/perde.svg" alt="" width="30" height="30">Perde</a>
+  <nav aria-label="Ana menü">
+    <a href="/">Program</a>
+    {% if user %}
+      <a href="{{ home }}">{{ {'admin':'Yönetim','juror':'Jüri masası','applicant':'Başvurularım'}[user.role] }}</a>
+      <span class="who">{{ user.name }}</span>
+      <form method="post" action="/cikis"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="link">Çıkış</button></form>
+    {% else %}<a class="button small" href="/giris">Giriş</a>{% endif %}
+  </nav></div></header>
+<main id="icerik" class="wrap">
+  {% if flash %}<p class="flash {{ 'ok' if flash.ok else 'bad' }}" role="status">{{ flash.text }}</p>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="wrap foot">{{ settings.festival_name }} {{ settings.festival_year }} · sürüm {{ settings.version }} · demo verisi kurmacadır</footer>
+</body></html>
