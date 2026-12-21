@@ -4,6 +4,7 @@ import csv
 import io
 import json
 import logging
+from datetime import UTC, datetime
 
 import pytest
 from fastapi.testclient import TestClient
@@ -11,6 +12,7 @@ from fastapi.testclient import TestClient
 from app.main import create_app
 from app.observability import JsonFormatter
 from app.security import LoginThrottle, hash_password, verify_password
+from app.web.pages import local_time
 from tests.conftest import Browser, make_settings
 
 ADMIN = "yonetim@perde.test"
@@ -231,3 +233,8 @@ def test_json_log_format(with_error):
     data = json.loads(JsonFormatter().format(record))
     assert data["message"] == "merhaba" and data["request_id"] == "abc"
     assert ("exception" in data) is with_error
+
+
+def test_audit_times_are_shown_in_turkey_time():
+    assert local_time(datetime(2026, 12, 21, 22, 30)) == "22.12 01:30"
+    assert local_time(datetime(2026, 12, 21, 9, 0, tzinfo=UTC)) == "21.12 12:00"

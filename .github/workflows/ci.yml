@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Biçim ve statik analiz
+        run: ruff format --check . && ruff check .
+      - name: Testler ve kapsam
+        run: pytest --cov --cov-report=term-missing --cov-report=xml
+      - name: Bağımlılık güvenlik taraması
+        run: pip-audit -r requirements.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage.xml
+
+  image:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/${{ github.repository_owner }}/perde
+    steps:
+      - uses: actions/checkout@v4
+      - name: İmaj adını küçük harfe çevir
+        run: echo "IMAGE=${IMAGE,,}" >> "$GITHUB_ENV"
+      - name: İmajı derle
+        run: |
+          docker build --build-arg GIT_COMMIT="$GITHUB_SHA" --build-arg APP_VERSION=0.1.0 \
+            -t "$IMAGE:$GITHUB_SHA" -t "$IMAGE:latest" .
+      - name: Konteyner duman testi
+        run: ./scripts/smoke.sh "$IMAGE:$GITHUB_SHA"
+      - name: GHCR'ye gönder
+        if: github.event_name == 'push'
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE:$GITHUB_SHA"
+          docker push "$IMAGE:latest"

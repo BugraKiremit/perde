@@ -1,0 +1,21 @@
+groups:
+  - name: perde
+    rules:
+      - alert: PerdeDown
+        expr: up{job="perde"} == 0
+        for: 1m
+        labels: { severity: critical }
+        annotations: { summary: "Perde bir dakikadır yanıt vermiyor" }
+      - alert: PerdeHighErrorRate
+        expr: >
+          sum(rate(perde_http_requests_total{status=~"5.."}[5m]))
+          / sum(rate(perde_http_requests_total[5m])) > 0.05
+        for: 5m
+        labels: { severity: warning }
+        annotations: { summary: "İsteklerin %5'inden fazlası 5xx dönüyor" }
+      - alert: PerdeSlowRequests
+        expr: >
+          histogram_quantile(0.95, sum by (le) (rate(perde_http_request_seconds_bucket[5m]))) > 1
+        for: 10m
+        labels: { severity: warning }
+        annotations: { summary: "p95 istek süresi 1 saniyenin üstünde" }

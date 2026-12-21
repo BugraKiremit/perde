@@ -1,0 +1,42 @@
+# Bonus: tek dosyada Deployment + Service. SECRET_KEY ve DEMO_PASSWORD ayrı oluşturulur:
+#   kubectl create secret generic perde --from-literal=SECRET_KEY=... --from-literal=DEMO_PASSWORD=...
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: perde
+  labels: { app: perde }
+spec:
+  replicas: 1 # SQLite tek yazar ister; ölçeklemek için DATABASE_URL ile PostgreSQL gerekir
+  strategy: { type: Recreate }
+  selector:
+    matchLabels: { app: perde }
+  template:
+    metadata:
+      labels: { app: perde }
+      annotations: { prometheus.io/scrape: "true", prometheus.io/port: "8000" }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 10001, fsGroup: 10001 }
+      containers:
+        - name: web
+          image: ghcr.io/GITHUB_KULLANICI/perde:latest
+          ports: [{ containerPort: 8000 }]
+          envFrom: [{ secretRef: { name: perde } }]
+          readinessProbe: { httpGet: { path: /readyz, port: 8000 }, periodSeconds: 10 }
+          livenessProbe: { httpGet: { path: /healthz, port: 8000 }, periodSeconds: 20 }
+          resources:
+            requests: { cpu: 50m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 256Mi }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true }
+          volumeMounts:
+            - { name: data, mountPath: /data }
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - { name: data, emptyDir: {} }
+        - { name: tmp, emptyDir: {} }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: perde }
+spec:
+  selector: { app: perde }
+  ports: [{ port: 80, targetPort: 8000 }]

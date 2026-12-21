@@ -1,0 +1,19 @@
+services:
+  web:
+    build: .
+    ports: ["8000:8000"]
+    environment:
+      APP_ENV: development
+      SECRET_KEY: ${SECRET_KEY:-yerel-gelistirme-anahtari}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-perde-demo}
+    volumes: ["perde-data:/data"]
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    ports: ["9090:9090"]
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+    depends_on:
+      web: { condition: service_healthy }
+volumes:
+  perde-data:

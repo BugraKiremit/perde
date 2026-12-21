@@ -1,0 +1,14 @@
+# Render Blueprint: imaj repodaki Dockerfile'dan derlenir.
+services:
+  - type: web
+    runtime: docker
+    name: perde
+    region: frankfurt
+    plan: free
+    healthCheckPath: /readyz
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEMO_PASSWORD
+        sync: false

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import UTC, date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Annotated
 
@@ -20,6 +20,16 @@ from app.web.deps import Admin, Applicant, Csrf, Db, Juror, MaybeUser, Service, 
 
 router = APIRouter(default_response_class=HTMLResponse, include_in_schema=False)
 templates = Jinja2Templates(directory=Path(__file__).parent.parent / "templates")
+TURKEY = timezone(timedelta(hours=3))
+
+
+def local_time(value: datetime) -> str:
+    """SQLite saat dilimini saklamaz; saf (naive) değer UTC kabul edilir."""
+    aware = value if value.tzinfo else value.replace(tzinfo=UTC)
+    return aware.astimezone(TURKEY).strftime("%d.%m %H:%M")
+
+
+templates.env.filters["local_time"] = local_time
 HOME = {Role.ADMIN: "/yonetim", Role.JUROR: "/juri", Role.APPLICANT: "/basvuru"}
 CRITERIA = {
     "story": "Hikâye",
