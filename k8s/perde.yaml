@@ -18,7 +18,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 10001, fsGroup: 10001 }
       containers:
         - name: web
-          image: ghcr.io/GITHUB_KULLANICI/perde:latest
+          image: ghcr.io/bugrakiremit/perde:latest
           ports: [{ containerPort: 8000 }]
           envFrom: [{ secretRef: { name: perde } }]
           readinessProbe: { httpGet: { path: /readyz, port: 8000 }, periodSeconds: 10 }
