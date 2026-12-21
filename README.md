@@ -1,6 +1,6 @@
 # Perde
 
-[![CI](https://github.com/BugraKiremit/perde/actions/workflows/ci.yml/badge.svg)](https://github.com/BugraKiremit/perde/actions/workflows/ci.yml) · [Kanban panosu](https://github.com/users/BugraKiremit/projects/1)
+[![CI](https://github.com/BugraKiremit/perde/actions/workflows/ci.yml/badge.svg)](https://github.com/BugraKiremit/perde/actions/workflows/ci.yml) · [Canlı uygulama](https://perde-3vmj.onrender.com) · [Kanban panosu](https://github.com/users/BugraKiremit/projects/1)
 
 Kısa film festivalleri için başvuru, jüri değerlendirme ve gösterim programı sistemi.
 
