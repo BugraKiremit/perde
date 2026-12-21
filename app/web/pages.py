@@ -59,6 +59,7 @@ def go(request: Request, path: str, message: str = "", ok: bool = True) -> Redir
     return RedirectResponse(path, status_code=303)
 
 
+@router.head("/", include_in_schema=False)
 @router.get("/")
 def index(request: Request, user: MaybeUser, service: Service):
     return render(
