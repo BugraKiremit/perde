@@ -13,6 +13,7 @@ RUN useradd --uid 10001 --create-home perde && mkdir /data && chown perde /data
 COPY --from=build /venv /venv
 WORKDIR /srv
 COPY app ./app
+LABEL org.opencontainers.image.source=https://github.com/BugraKiremit/perde
 USER 10001
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=3s --start-period=10s \

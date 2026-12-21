@@ -1,5 +1,7 @@
 # Perde
 
+[![CI](https://github.com/BugraKiremit/perde/actions/workflows/ci.yml/badge.svg)](https://github.com/BugraKiremit/perde/actions/workflows/ci.yml) · [Kanban panosu](https://github.com/users/BugraKiremit/projects/1)
+
 Kısa film festivalleri için başvuru, jüri değerlendirme ve gösterim programı sistemi.
 
 YZM6443 Modern Yazılım Mühendisliği: Bulut ve DevOps dönem projesi · Buğra Kiremit (2304040295)
