@@ -29,6 +29,7 @@ Küçük festivallerde başvurular form ve e-postayla toplanır, jüri puanları
 - **FR-07** Program, 90 dakikalık seanslarla kurulur; aynı yönetmenin filmleri aynı saate konmaz.
 - **FR-08** Yönetici sonuçları CSV olarak indirebilir.
 - **FR-09** Başvuru, atama, puan, seçki ve program işlemleri denetim kaydına yazılır.
+- **FR-10** Ziyaretçi, programı takvim dosyası (`/program.ics`) olarak indirip kendi takvimine ekleyebilir.
 
 ## Çalıştırma
 
