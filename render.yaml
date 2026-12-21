@@ -11,4 +11,4 @@ services:
       - key: SECRET_KEY
         generateValue: true
       - key: DEMO_PASSWORD
-        sync: false
+        generateValue: true
