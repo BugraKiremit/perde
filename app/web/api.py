@@ -100,6 +100,7 @@ def stats(_: Admin, service: Service) -> dict:
     return service.stats()
 
 
+@router.head("/healthz", include_in_schema=False)
 @router.get("/healthz", tags=["operasyon"])
 def healthz(request: Request) -> dict:
     """Süreç ayakta mı? Veritabanına bakmaz."""
@@ -107,6 +108,7 @@ def healthz(request: Request) -> dict:
     return {"status": "ok", "version": s.version, "commit": s.commit[:7]}
 
 
+@router.head("/readyz", include_in_schema=False)
 @router.get("/readyz", tags=["operasyon"])
 def readyz(db: Db):
     """Trafik alabilir mi? Veritabanını yoklar."""
