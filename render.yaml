@@ -8,6 +8,8 @@ services:
     healthCheckPath: /readyz
     autoDeployTrigger: checksPass
     envVars:
+      - key: APP_VERSION
+        value: "0.1.0"
       - key: SECRET_KEY
         generateValue: true
       - key: DEMO_PASSWORD
